@@ -2,11 +2,14 @@
 
 set -xe
 
-VERSIONS=${VERSIONS:-"18.04 20.04 22.04 24.04 25.04"}
+TARGETS=${TARGETS:-"ubuntu:18.04 ubuntu:20.04 ubuntu:22.04 ubuntu:24.04 ubuntu:25.04 debian:11 debian:12 debian:13 fedora:43 fedora:44 fedora:45 arch:latest"}
+PLATFORM=${PLATFORM:-"linux/amd64"}
 
-for version in $VERSIONS
+for target in $TARGETS
 do
-  echo $version
-  docker logs -n 1 run-ubuntu-$version
-  docker run -v run-ubuntu-$version:/opt/pharo/run:ro --rm -w /opt/pharo/run test/ubuntu:$version bash -c "grep -R '\(<fail\)\|\(<error\)' *.xml"
+  distro=${target%%:*}
+  version=${target#*:}
+  echo $target
+  docker logs -n 1 run-$distro-$version
+  docker run --platform $PLATFORM -v run-$distro-$version:/opt/pharo/run:ro --rm -w /opt/pharo/run test/$distro:$version bash -c "grep -R '\(<fail\)\|\(<error\)' *.xml"
 done

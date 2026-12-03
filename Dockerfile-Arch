@@ -1,0 +1,12 @@
+ARG archVersion=latest
+
+FROM archlinux:${archVersion}
+WORKDIR /opt/pharo
+ADD script.sh /opt/pharo/
+RUN pacman --disable-sandbox -Syu --noconfirm wget unzip libxext libx11 && \
+    pacman -Scc --noconfirm && \
+    useradd --home-dir /opt/pharo --no-create-home pharo && \
+    mkdir /opt/pharo/run && \
+    chown pharo:pharo /opt/pharo -R && \
+    chmod +x script.sh
+USER pharo

@@ -1,0 +1,13 @@
+ARG fedoraVersion=45
+
+FROM fedora:${fedoraVersion}
+WORKDIR /opt/pharo
+ADD script.sh /opt/pharo/
+RUN dnf -y upgrade && \
+    dnf -y install wget unzip libXext libX11 && \
+    dnf clean all && \
+    useradd --home-dir /opt/pharo --no-create-home pharo && \
+    mkdir /opt/pharo/run && \
+    chown pharo:pharo /opt/pharo -R && \
+    chmod +x script.sh
+USER pharo

@@ -5,14 +5,16 @@ set -xe
 VM_URL=${1:-https://files.pharo.org/vm/pharo-spur64-headless/Linux-x86_64/latest12.zip}
 IMAGE_URL=${2:-https://files.pharo.org/image/140/latest-64.zip}
 
-VERSIONS=${VERSIONS:-"18.04 20.04 22.04 24.04 25.04"}
+TARGETS=${TARGETS:-"ubuntu:18.04 ubuntu:20.04 ubuntu:22.04 ubuntu:24.04 ubuntu:25.04 debian:11 debian:12 debian:13 fedora:43 fedora:44 fedora:45 arch:latest"}
+PLATFORM=${PLATFORM:-"linux/amd64"}
 
-for version in $VERSIONS
+for target in $TARGETS
 do
-    docker rm -f run-ubuntu-$version
-    docker run -d \
-         --name run$version \
-         -v run-ubuntu-$version:/opt/pharo/run test/ubuntu:$version \
+    distro=${target%%:*}
+    version=${target#*:}
+    docker rm -f run-$distro-$version
+    docker run -d --platform $PLATFORM \
+         --name run-$distro-$version \
+         -v run-$distro-$version:/opt/pharo/run test/$distro:$version \
          ./script.sh $VM_URL $IMAGE_URL
 done
-
