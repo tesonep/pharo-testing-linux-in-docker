@@ -1,0 +1,15 @@
+ARG ubuntuVersion=18.04
+
+FROM ubuntu:${ubuntuVersion}
+WORKDIR /opt/pharo
+ADD script.sh /opt/pharo/
+RUN apt update; \
+    apt --assume-yes upgrade; \
+    apt -y install wget unzip libxext6 libx11-6 ;\
+    apt clean; \
+    useradd --home-dir /opt/pharo --no-create-home pharo; \
+    mkdir /opt/pharo/run ; \
+    chown pharo:pharo /opt/pharo -R;\
+    chmod +x script.sh ;\
+    true
+USER pharo 
